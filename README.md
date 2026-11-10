@@ -109,7 +109,8 @@ Link Zabbix's `Linux by SNMP` template as well for CPU, memory and disk.
 `zabbix-template/hpe-aruba/cppm/Aruba ClearPass by HTTP.yaml` reads the ClearPass REST API.
 
 * LLD for the enabled server certificates of each node (RADIUS, HTTPS, RadSec, Database)
-* Certificate expiry, with a warning at 30 days and a high problem at 7 days
+* Certificate expiry, with a warning at 28 days and a high problem at 7 days. An ACME client such
+  as certbot renews at 30 days, so a 30-day warning would fire on every renewal.
 * Certificate validity
 * LLD for application licenses, with a warning above 90% usage
 
