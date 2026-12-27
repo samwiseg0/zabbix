@@ -1271,9 +1271,13 @@ zabbix_export:
                   value: 'System Health'
               trigger_prototypes:
                 - uuid: 254ddfd73bf540eca88d2071bdfa2c36
-                  expression: 'last(/Template ArubaOS/aos.psuStatus.[{#SNMPINDEX}])=2'
-                  name: 'Failed/Missing PSU {#SNMPINDEX} on {HOST.NAME}'
+                  expression: 'min(/Template ArubaOS/aos.psuStatus.[{#SNMPINDEX}],15m)=2 and count(/Template ArubaOS/aos.psuStatus.[{#SNMPINDEX}],1h,"eq","1")>=6'
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'max(/Template ArubaOS/aos.psuStatus.[{#SNMPINDEX}],15m)=1'
+                  name: 'PSU {#SNMPINDEX} failed on {HOST.NAME}'
                   priority: HIGH
+                  description: 'The power supply worked for half an hour or more and has read inactive for 15 minutes. Check the power supply and its outlet. Close the problem by hand if somebody removed the power supply on purpose.'
+                  manual_close: 'YES'
           master_item:
             key: 'aos.psu.walk[1h]'
           preprocessing:
