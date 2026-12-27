@@ -1,7 +1,17 @@
 # Custom Zabbix Templates
 
-The templates are Zabbix 7.0 exports in YAML. Zabbix 7.0 and later can import them. Import each
-file under **Data collection > Templates > Import**.
+The templates are Zabbix 7.0 exports in YAML. Zabbix 7.0 and later can import them. All four were
+imported into Zabbix 7.0.33 and 8.0.1. Import each file under
+**Data collection > Templates > Import**.
+
+| Template | What it monitors | File |
+|---|---|---|
+| Template ArubaOS | ArubaOS 8 controllers and conductors, with their access points | `zabbix-template/hpe-aruba/wifi/Template ArubaOS.yaml` |
+| Template ArubaOS cluster | All controllers of one cluster, compared with each other | `zabbix-template/hpe-aruba/wifi/Template ArubaOS cluster.yaml` |
+| Aruba ClearPass | ClearPass over SNMP, and its certificates and licenses over the REST API | `zabbix-template/hpe-aruba/cppm/Aruba ClearPass.yaml` |
+| Template Aruba 3810M | Aruba 3810M switches and stacks | `zabbix-template/hpe-aruba/switches/Template Aruba 3810M.yaml` |
+
+An import puts the templates in the template group `Templates`.
 
 The old XML templates for Zabbix 3.2 to 5.0 are kept at the
 [`legacy-xml`](https://github.com/samwiseg0/zabbix/tree/legacy-xml) tag. They are unmaintained.
@@ -58,12 +68,15 @@ recently" to these trigger prototypes in `Template ArubaOS`:
 * `{#APNAME} Bootstrap number has changed`
 * `Server {#SNMPVALUE} Uptime Changed on {HOST.NAME}`
 
-The dependency names the cluster host. Renaming that host breaks a later re-import of
-`Template ArubaOS`.
+An import of `Template ArubaOS` removes these dependencies, because the file does not have them.
+Add them again after each import.
 
 ## Aruba ClearPass Policy Manager
 
-`zabbix-template/hpe-aruba/cppm/Template Aruba ClearPass Policy Manager.yaml`
+`zabbix-template/hpe-aruba/cppm/Aruba ClearPass.yaml` monitors ClearPass over SNMP and over the REST
+API. Link it to every ClearPass node.
+
+Over SNMP:
 
 * LLD for Apps/Protocols
   * Throughput for Apps/Protocols (db, RADIUS, TACACS, etc.)
@@ -106,7 +119,9 @@ Link Zabbix's `Linux by SNMP` template as well for CPU, memory and disk.
 
 ### ClearPass certificates and licenses over HTTP
 
-`zabbix-template/hpe-aruba/cppm/Aruba ClearPass by HTTP.yaml` reads the ClearPass REST API.
+The same template gets the certificates and licenses from the ClearPass REST API. This part needs an
+API client. Without one, disable the item `ClearPass API data` on the host. The SNMP part works
+without the API.
 
 * LLD for the enabled server certificates of each node (RADIUS, HTTPS, RadSec, Database)
 * Certificate expiry, with a warning at 28 days and a high problem at 7 days. An ACME client such
@@ -115,10 +130,9 @@ Link Zabbix's `Linux by SNMP` template as well for CPU, memory and disk.
 * LLD for application licenses, with a warning above 90% usage
 
 One script item logs in and fetches everything in one run, once an hour. The template stores no
-token. Link it to every ClearPass node, next to the SNMP template. License counts are cluster-wide,
-so each node reports the same license values.
+token. License counts are cluster-wide, so each node reports the same license values.
 
-It needs a ClearPass API client with the client_credentials grant. An operator profile with only the
+Create a ClearPass API client with the client_credentials grant. An operator profile with only the
 privileges `apigility`, `#cppm_certificates` and `#cppm_licenses` is enough. That profile was tested
 on ClearPass 6.12. It reads both endpoints and gets 403 everywhere else.
 
@@ -127,6 +141,23 @@ Set `{$CPPM.API.CLIENT}` and `{$CPPM.API.SECRET}` on each host. The API defaults
 ClearPass TLS certificate in script items, so reach the API over a trusted network.
 
 The checks come from the ClearPass by HTTP template by [argusb](https://github.com/argusb/zabbix).
+
+### Upgrade from the two old ClearPass templates
+
+`Aruba ClearPass` replaces `Template Aruba ClearPass Policy Manager` and `Aruba ClearPass by HTTP`.
+
+Zabbix finds a template by its uuid, so an import renames `Template Aruba ClearPass Policy Manager`.
+The items, their history and the host links stay.
+
+If you use `Aruba ClearPass by HTTP`, follow these steps. Zabbix refuses the import while a host
+still has the HTTP template.
+
+1. If you set the `{$CPPM.*}` macros on the HTTP template, set them on each ClearPass host.
+2. On each ClearPass host, unlink `Aruba ClearPass by HTTP` with **Unlink**. Do not use
+   **Unlink and clear**, which deletes the items and their history.
+3. Import `Aruba ClearPass.yaml`. The items on the hosts keep their history.
+4. Link `Aruba ClearPass` to each host that had only the HTTP template.
+5. Delete the template `Aruba ClearPass by HTTP`.
 
 ## HP ProCurve Aruba 3810M
 
