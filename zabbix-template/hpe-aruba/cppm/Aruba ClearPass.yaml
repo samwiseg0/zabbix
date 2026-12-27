@@ -5,8 +5,23 @@ zabbix_export:
       name: Templates
   templates:
     - uuid: b39eb1d1fc1e41ea87a505e470ffeb74
-      template: 'Template Aruba ClearPass Policy Manager'
-      name: 'Template Aruba ClearPass Policy Manager'
+      template: 'Aruba ClearPass'
+      name: 'Aruba ClearPass'
+      description: |
+        Aruba ClearPass Policy Manager: the system, the services and the authentications over SNMP,
+        and the certificates and licenses over the ClearPass REST API.
+        Link it to every ClearPass node. Each node reports its own certificates. The license counts
+        are for the whole cluster, so each node reports the same values.
+
+        Set {$CPPM.API.CLIENT} and {$CPPM.API.SECRET} on the host.
+        Set {$CPPM.API.URL} only when the API is not at https://{HOST.CONN}.
+        Without an API client, disable the item "ClearPass API data" on the host.
+
+        Create a read-only API client in ClearPass Guest with the client_credentials grant.
+        Its operator profile must grant API access plus read access to certificates and licenses.
+        The script does not verify the ClearPass TLS certificate. Reach the API over a trusted network.
+
+        The API part is based on the ClearPass by HTTP template by argusb (github.com/argusb/zabbix).
       groups:
         - name: Templates
       items:
@@ -95,7 +110,7 @@ zabbix_export:
               value: 'ClearPass Sytem Totals'
           triggers:
             - uuid: c00c7ed3fef14db3ac295bd09ba0b466
-              expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.auth.sys.total.tailed)>={$SYS_TOTAL_FAILED}'
+              expression: 'change(/Aruba ClearPass/aruba.cppm.auth.sys.total.tailed)>={$SYS_TOTAL_FAILED}'
               name: 'System wide failed requests is high on {HOST.NAME}'
               priority: WARNING
         - uuid: 1b3175dce8274a3982213f1d207717cf
@@ -142,7 +157,7 @@ zabbix_export:
               value: General
           triggers:
             - uuid: 7e14afc20e144b9e9870af8874165822
-              expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.cluster.size)=1'
+              expression: 'change(/Aruba ClearPass/aruba.cppm.cluster.size)=1'
               name: 'Cluster size has been changed on {HOST.NAME}'
               priority: WARNING
         - uuid: d405ebd03b46425f96ee3601006bdd60
@@ -270,7 +285,7 @@ zabbix_export:
               value: General
           triggers:
             - uuid: d4c52d9bf77e45aba6f8d0b6f1455b5b
-              expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.data.ip)=1'
+              expression: 'change(/Aruba ClearPass/aruba.cppm.sys.data.ip)=1'
               name: 'Data port ip has been changed on {HOST.NAME}'
               priority: INFO
         - uuid: dcbb6259120047ae905e4dd6d55d887b
@@ -357,14 +372,14 @@ zabbix_export:
               value: Memory
           triggers:
             - uuid: 40290f25a8154f258ebc5408e7bbb18a
-              expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.mem.used.per)>90'
+              expression: 'last(/Aruba ClearPass/aruba.cppm.sys.mem.used.per)>90'
               name: 'Available memory is less than 10% on {HOST.NAME}'
               priority: HIGH
               dependencies:
                 - name: 'Available memory is less than 20% on {HOST.NAME}'
-                  expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.mem.used.per)>80'
+                  expression: 'last(/Aruba ClearPass/aruba.cppm.sys.mem.used.per)>80'
             - uuid: b01313b818044c5d9ff2959048a7eb4e
-              expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.mem.used.per)>80'
+              expression: 'last(/Aruba ClearPass/aruba.cppm.sys.mem.used.per)>80'
               name: 'Available memory is less than 20% on {HOST.NAME}'
               priority: WARNING
         - uuid: 2d2b78ad61454994a9ee7411d92f0e11
@@ -387,7 +402,7 @@ zabbix_export:
               value: General
           triggers:
             - uuid: 52cc8ac200e94703ba8f86ada7288f4c
-              expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.mgmt.ip)=1'
+              expression: 'change(/Aruba ClearPass/aruba.cppm.sys.mgmt.ip)=1'
               name: 'Management port ip has been changed on {HOST.NAME}'
               priority: INFO
         - uuid: d4777882c221471d9a8a342b0f5482d6
@@ -485,7 +500,7 @@ zabbix_export:
               value: General
           triggers:
             - uuid: 66657d2c4c5c46d9b3c521eda8e6a1fd
-              expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.role)=1'
+              expression: 'change(/Aruba ClearPass/aruba.cppm.sys.role)=1'
               name: 'System role has been changed on {HOST.NAME}'
               priority: WARNING
         - uuid: 815293c568f24f629fa6d7919ecebe71
@@ -549,14 +564,14 @@ zabbix_export:
               value: Storage
           triggers:
             - uuid: cc171555bb77492d97897234f16c3c33
-              expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.stor.used.per)>90'
+              expression: 'last(/Aruba ClearPass/aruba.cppm.sys.stor.used.per)>90'
               name: 'Available storage is less than 10% on {HOST.NAME}'
               priority: HIGH
               dependencies:
                 - name: 'Available storage is less than 20% on {HOST.NAME}'
-                  expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.stor.used.per)>80'
+                  expression: 'last(/Aruba ClearPass/aruba.cppm.sys.stor.used.per)>80'
             - uuid: 374e08828a6d48e6b000f9b95c9860b9
-              expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.stor.used.per)>80'
+              expression: 'last(/Aruba ClearPass/aruba.cppm.sys.stor.used.per)>80'
               name: 'Available storage is less than 20% on {HOST.NAME}'
               priority: WARNING
         - uuid: 36131dadcb554f2283e9b5345d5add6a
@@ -844,7 +859,7 @@ zabbix_export:
               value: General
           triggers:
             - uuid: c57cc8f737db44fd86c438b0635eadd1
-              expression: 'last(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.uptime)<1000'
+              expression: 'last(/Aruba ClearPass/aruba.cppm.sys.uptime)<1000'
               name: 'System uptime has changed on {HOST.NAME}'
               priority: INFO
         - uuid: f2967bf27c7d44cd9f18ae1430a2e5c6
@@ -911,9 +926,86 @@ zabbix_export:
               value: General
           triggers:
             - uuid: 6341b245cf3746c089db0eb56118a790
-              expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.zone)=1'
+              expression: 'change(/Aruba ClearPass/aruba.cppm.sys.zone)=1'
               name: 'System zone has been changed on {HOST.NAME}'
               priority: INFO
+        - uuid: 2a750302094c4f97b6693cff52ce77be
+          name: 'ClearPass API data'
+          type: SCRIPT
+          key: cppm.api.get
+          delay: 1h
+          history: 7d
+          value_type: TEXT
+          params: |
+            var p = JSON.parse(value);
+            var base = (p.url || 'https://' + p.host).replace(/\/+$/, '');
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            function call(path, body, token) {
+                var req = new HttpRequest();
+                var res;
+                req.addHeader('Accept: application/json');
+                if (token) {
+                    req.addHeader('Authorization: Bearer ' + token);
+                }
+                if (body) {
+                    req.addHeader('Content-Type: application/json');
+                    res = req.post(base + path, JSON.stringify(body));
+                } else {
+                    res = req.get(base + path);
+                }
+                if (req.getStatus() !== 200) {
+                    throw 'ClearPass API ' + base + path + ' returned HTTP ' + req.getStatus();
+                }
+                return JSON.parse(res);
+            }
+
+            // Ignores the timezone abbreviation, so expiry can be off by the zone offset.
+            function expiry(s) {
+                var m = /^(\w{3})\w*\s+(\d{1,2}),\s+(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})/.exec(s || '');
+                var mon = m ? months.indexOf(m[1]) : -1;
+                return mon < 0 ? null : Date.UTC(+m[3], mon, +m[2], +m[4], +m[5], +m[6]) / 1000;
+            }
+
+            var token = call('/api/oauth', {
+                grant_type: 'client_credentials',
+                client_id: p.client_id,
+                client_secret: p.client_secret
+            }).access_token;
+            if (!token) {
+                throw 'ClearPass API ' + base + '/api/oauth returned no access_token';
+            }
+            var certs = call('/api/server-cert', null, token)._embedded || {};
+            var licenses = call('/api/application-license/summary', null, token);
+
+            return JSON.stringify({
+                certs: (certs.items || []).map(function (c) {
+                    return {service: c.service_name, enabled: c.enabled, validity: c.validity, expiry: expiry(c.expiry_date)};
+                }),
+                licenses: (licenses.items || []).map(function (l) {
+                    return {type: l.license_type, count: l.licensed_count, used: l.used_count};
+                })
+            });
+          description: 'Logs in to the ClearPass API and returns the certificates of this node and the license summary as JSON. All other items read from this item.'
+          timeout: 30s
+          parameters:
+            - name: client_id
+              value: '{$CPPM.API.CLIENT}'
+            - name: client_secret
+              value: '{$CPPM.API.SECRET}'
+            - name: host
+              value: '{HOST.CONN}'
+            - name: url
+              value: '{$CPPM.API.URL}'
+          tags:
+            - tag: Application
+              value: 'ClearPass API'
+          triggers:
+            - uuid: 5b690639397c4efaa375c58e5e4ec175
+              expression: 'nodata(/Aruba ClearPass/cppm.api.get,{$CPPM.API.NODATA})=1'
+              name: 'ClearPass API data not received on {HOST.NAME}'
+              priority: WARNING
+              description: 'The ClearPass API data item returned no value for {$CPPM.API.NODATA}. Check the error on that item. Then check the API client in ClearPass and the API URL, client and secret macros.'
       discovery_rules:
         - uuid: 7f810c8daa754780b7c5501e749e57df
           name: Apps-Protocols
@@ -942,7 +1034,7 @@ zabbix_export:
                   value: 'ClearPass Apps'
               trigger_prototypes:
                 - uuid: cf74a2d261f04363a86ebb8eb6294009
-                  expression: '(last(/Template Aruba ClearPass Policy Manager/aruba.cppm.app.port[{#SNMPVALUE}{#SNMPINDEX}],#1)<>last(/Template Aruba ClearPass Policy Manager/aruba.cppm.app.port[{#SNMPVALUE}{#SNMPINDEX}],#2))=1'
+                  expression: '(last(/Aruba ClearPass/aruba.cppm.app.port[{#SNMPVALUE}{#SNMPINDEX}],#1)<>last(/Aruba ClearPass/aruba.cppm.app.port[{#SNMPVALUE}{#SNMPINDEX}],#2))=1'
                   name: 'Application {#SNMPVALUE} port has been changed on {HOST.NAME}'
                   priority: INFO
             - uuid: 86282d9606d24fcbbdfd9d4043f47bad
@@ -1002,7 +1094,7 @@ zabbix_export:
                   value: 'ClearPass Authz'
               trigger_prototypes:
                 - uuid: 08d41580ba4941f994e62b96ac5771d7
-                  expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.ps.authz.fail[{#SNMPVALUE}{#SNMPINDEX}])>={$HIGH_FAILED_AUTHZ}'
+                  expression: 'change(/Aruba ClearPass/aruba.cppm.ps.authz.fail[{#SNMPVALUE}{#SNMPINDEX}])>={$HIGH_FAILED_AUTHZ}'
                   name: 'Failed authorizations from {#SNMPVALUE} is high on {HOST.NAME}'
                   priority: HIGH
             - uuid: 53f3300d84354faea6caa1f9d909c97f
@@ -1060,7 +1152,7 @@ zabbix_export:
                   value: 'ClearPass Authz'
           trigger_prototypes:
             - uuid: df893d7afc994ac1a32a9d3a9f33c8f9
-              expression: 'avg(/Template Aruba ClearPass Policy Manager/aruba.cppm.ps.authz.time[{#SNMPVALUE}{#SNMPINDEX}],3m)>="{$AUTHZ_TIME}" and change(/Template Aruba ClearPass Policy Manager/aruba.cppm.ps.authz.suc[{#SNMPVALUE}{#SNMPINDEX}])>0'
+              expression: 'avg(/Aruba ClearPass/aruba.cppm.ps.authz.time[{#SNMPVALUE}{#SNMPINDEX}],3m)>="{$AUTHZ_TIME}" and change(/Aruba ClearPass/aruba.cppm.ps.authz.suc[{#SNMPVALUE}{#SNMPINDEX}])>0'
               name: 'Authorization response time from {#SNMPVALUE} is high on {HOST.NAME}'
               priority: WARNING
           master_item:
@@ -1100,7 +1192,7 @@ zabbix_export:
                   value: 'ClearPass Protocol Evaluation'
               trigger_prototypes:
                 - uuid: 85fe12d4d0ac4998a92dd259831732b8
-                  expression: 'avg(/Template Aruba ClearPass Policy Manager/aruba.cppm.ppe.time[{#SNMPVALUE}{#SNMPINDEX}],3m)>={$POLICY_EVAL_TIME}'
+                  expression: 'avg(/Aruba ClearPass/aruba.cppm.ppe.time[{#SNMPVALUE}{#SNMPINDEX}],3m)>={$POLICY_EVAL_TIME}'
                   name: 'Policy evaluation for {#SNMPVALUE} is high on {HOST.NAME}'
                   priority: WARNING
           master_item:
@@ -1138,7 +1230,7 @@ zabbix_export:
                   value: 'ClearPass Radius Auth'
               trigger_prototypes:
                 - uuid: d334f06fb516486ea9bd555f1506c0f2
-                  expression: 'change(/Template Aruba ClearPass Policy Manager/aruba.cppm.rad.auth.fail[{#SNMPVALUE}{#SNMPINDEX}])>={$HIGH_FAILED_RAD}'
+                  expression: 'change(/Aruba ClearPass/aruba.cppm.rad.auth.fail[{#SNMPVALUE}{#SNMPINDEX}])>={$HIGH_FAILED_RAD}'
                   name: 'Failed RADIUS Auth from {#SNMPVALUE} is high on {HOST.NAME}'
                   priority: HIGH
             - uuid: 327292abcd524ac2bdcdbb0d01effc9d
@@ -1178,7 +1270,7 @@ zabbix_export:
                   value: 'ClearPass Radius Auth'
               trigger_prototypes:
                 - uuid: 6ba47e0333ed42a88a82aa5ec070ae9f
-                  expression: 'avg(/Template Aruba ClearPass Policy Manager/aruba.cppm.rad.auth.time[{#SNMPVALUE}{#SNMPINDEX}],3m)>={$RAD_TIME}'
+                  expression: 'avg(/Aruba ClearPass/aruba.cppm.rad.auth.time[{#SNMPVALUE}{#SNMPINDEX}],3m)>={$RAD_TIME}'
                   name: 'RADIUS auth response time from {#SNMPVALUE} is high on {HOST.NAME}'
                   priority: WARNING
             - uuid: 5e4151147dd242abbee2c8dc2cd25fe6
@@ -1227,7 +1319,7 @@ zabbix_export:
                   value: 'ClearPass Services'
               trigger_prototypes:
                 - uuid: f47cdc41c9b449f2b69e8fb885dbe6ba
-                  expression: 'find(/Template Aruba ClearPass Policy Manager/aruba.cppm.sys.serv.cmd.out[{#SNMPVALUE}{#SNMPINDEX}],,"regexp","running")=0'
+                  expression: 'find(/Aruba ClearPass/aruba.cppm.sys.serv.cmd.out[{#SNMPVALUE}{#SNMPINDEX}],,"regexp","running")=0'
                   name: 'Service state {#SNMPVALUE} has changed on {HOST.NAME}'
                   priority: HIGH
             - uuid: 0310baa05d0d446e8c1670a915bc1427
@@ -1261,6 +1353,131 @@ zabbix_export:
                 - '{#SNMPVALUE}'
                 - 1.3.6.1.4.1.2021.8.1.2
                 - '0'
+        - uuid: 6611014a11c746a28fb0d4f3c6c25020
+          name: Certificates
+          type: DEPENDENT
+          key: cppm.cert.discovery
+          filter:
+            conditions:
+              - macro: '{#ENABLED}'
+                value: ^(true|1)$
+          description: 'Discovers the enabled server certificates of this node.'
+          item_prototypes:
+            - uuid: 6fbba1decae0414ca756a897a2247f38
+              name: '{#SERVICE} certificate expiry'
+              type: DEPENDENT
+              key: 'cppm.cert.expiry[{#SERVICE}]'
+              value_type: FLOAT
+              units: unixtime
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.certs[?(@.service=="{#SERVICE}")].expiry.first()'
+              master_item:
+                key: cppm.api.get
+              tags:
+                - tag: Application
+                  value: 'ClearPass Certificates'
+              trigger_prototypes:
+                - uuid: 8ed0f02acc584fc3bc66a62dbbfc59aa
+                  expression: '(last(/Aruba ClearPass/cppm.cert.expiry[{#SERVICE}])-now())/86400<{$CPPM.CERT.EXPIRY.CRIT}'
+                  name: '{#SERVICE} certificate expires in less than {$CPPM.CERT.EXPIRY.CRIT} days on {HOST.NAME}'
+                  opdata: 'Expires: {ITEM.LASTVALUE1}'
+                  priority: HIGH
+                - uuid: 5e68aca72e9a453cb22062562220ef75
+                  expression: '(last(/Aruba ClearPass/cppm.cert.expiry[{#SERVICE}])-now())/86400<{$CPPM.CERT.EXPIRY.WARN}'
+                  name: '{#SERVICE} certificate expires in less than {$CPPM.CERT.EXPIRY.WARN} days on {HOST.NAME}'
+                  opdata: 'Expires: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  dependencies:
+                    - name: '{#SERVICE} certificate expires in less than {$CPPM.CERT.EXPIRY.CRIT} days on {HOST.NAME}'
+                      expression: '(last(/Aruba ClearPass/cppm.cert.expiry[{#SERVICE}])-now())/86400<{$CPPM.CERT.EXPIRY.CRIT}'
+                - uuid: 85cd4db258014f9ca4ea93d66d25d51b
+                  expression: 'nodata(/Aruba ClearPass/cppm.cert.expiry[{#SERVICE}],{$CPPM.API.NODATA})=1'
+                  name: '{#SERVICE} certificate expiry not received on {HOST.NAME}'
+                  priority: WARNING
+                  description: 'The expiry item received no value. Check the error on that item. ClearPass may have changed its date format.'
+                  dependencies:
+                    - name: 'ClearPass API data not received on {HOST.NAME}'
+                      expression: 'nodata(/Aruba ClearPass/cppm.api.get,{$CPPM.API.NODATA})=1'
+            - uuid: c1cae56c89074d8d9c478639fa463689
+              name: '{#SERVICE} certificate validity'
+              type: DEPENDENT
+              key: 'cppm.cert.validity[{#SERVICE}]'
+              value_type: CHAR
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.certs[?(@.service=="{#SERVICE}")].validity.first()'
+              master_item:
+                key: cppm.api.get
+              tags:
+                - tag: Application
+                  value: 'ClearPass Certificates'
+              trigger_prototypes:
+                - uuid: 6f41ef4af61340559f87d09810371814
+                  expression: 'find(/Aruba ClearPass/cppm.cert.validity[{#SERVICE}],,"regexp","^Valid$")=0'
+                  name: '{#SERVICE} certificate is not valid on {HOST.NAME}'
+                  opdata: 'Validity: {ITEM.LASTVALUE1}'
+                  priority: HIGH
+          master_item:
+            key: cppm.api.get
+          lld_macro_paths:
+            - lld_macro: '{#ENABLED}'
+              path: $.enabled
+            - lld_macro: '{#SERVICE}'
+              path: $.service
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.certs
+        - uuid: 03dbbe98dfa6498a838dcf0f82e145c2
+          name: Licenses
+          type: DEPENDENT
+          key: cppm.license.discovery
+          description: 'Discovers the application license types.'
+          item_prototypes:
+            - uuid: 76e4fa4fc3194aedb1cfd9aa685871b3
+              name: '{#LICENSE} licenses total'
+              type: DEPENDENT
+              key: 'cppm.license.count[{#LICENSE}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.licenses[?(@.type=="{#LICENSE}")].count.first()'
+              master_item:
+                key: cppm.api.get
+              tags:
+                - tag: Application
+                  value: 'ClearPass Licenses'
+            - uuid: 57ee8c503bed4567969214e6cdfc89f5
+              name: '{#LICENSE} licenses used'
+              type: DEPENDENT
+              key: 'cppm.license.used[{#LICENSE}]'
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.licenses[?(@.type=="{#LICENSE}")].used.first()'
+              master_item:
+                key: cppm.api.get
+              tags:
+                - tag: Application
+                  value: 'ClearPass Licenses'
+          trigger_prototypes:
+            - uuid: 2571b69144074f58a105009c4c0871da
+              expression: 'last(/Aruba ClearPass/cppm.license.count[{#LICENSE}])>0 and last(/Aruba ClearPass/cppm.license.used[{#LICENSE}])*100>{$CPPM.LICENSE.PUSED.MAX}*last(/Aruba ClearPass/cppm.license.count[{#LICENSE}])'
+              name: '{#LICENSE} license usage is above {$CPPM.LICENSE.PUSED.MAX}% on {HOST.NAME}'
+              opdata: 'Used: {ITEM.LASTVALUE2} of {ITEM.LASTVALUE1}'
+              priority: WARNING
+          master_item:
+            key: cppm.api.get
+          lld_macro_paths:
+            - lld_macro: '{#LICENSE}'
+              path: $.type
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.licenses
       macros:
         - macro: '{$AUTHZ_TIME}'
           value: '200'
@@ -1280,3 +1497,22 @@ zabbix_export:
         - macro: '{$SYS_TOTAL_FAILED}'
           value: '10'
           description: 'The trigger fires when system wide failed authentications grow by this many or more between two polls.'
+        - macro: '{$CPPM.API.CLIENT}'
+          description: 'Client ID of the ClearPass API client.'
+        - macro: '{$CPPM.API.NODATA}'
+          value: 3h
+          description: 'Time without API data before the no-data trigger fires.'
+        - macro: '{$CPPM.API.SECRET}'
+          type: SECRET_TEXT
+          description: 'Client secret of the ClearPass API client.'
+        - macro: '{$CPPM.API.URL}'
+          description: 'ClearPass base URL without the /api path, for example https://cppm.example.com. Empty means https://{HOST.CONN}.'
+        - macro: '{$CPPM.CERT.EXPIRY.CRIT}'
+          value: '7'
+          description: 'Days before certificate expiry that raise a high problem.'
+        - macro: '{$CPPM.CERT.EXPIRY.WARN}'
+          value: '28'
+          description: 'Days before certificate expiry that raise a warning. 28 sits below the 30-day renewal of certbot and similar ACME clients.'
+        - macro: '{$CPPM.LICENSE.PUSED.MAX}'
+          value: '90'
+          description: 'License usage in percent that raises a warning.'
